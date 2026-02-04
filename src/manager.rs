@@ -275,11 +275,11 @@ impl Handler {
         command
             .arg(format!("--port={}", port))
             .creation_flags(CREATE_NO_WINDOW)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .stdin(Stdio::null());
-            // .stdout(Stdio::piped())
-            // .stderr(Stdio::piped());
+            // .stdout(Stdio::null())
+            // .stderr(Stdio::null())
+            // .stdin(Stdio::null());
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
 
         let mut child = command.spawn()?;
 
