@@ -6,6 +6,7 @@ use std::process::{Child, Command, Stdio};
 use indicatif::{ProgressBar, ProgressStyle};
 use platform_dirs::AppDirs;
 use std::io::Read;
+use std::os::windows::process::CommandExt;
 use regex::Regex;
 use zip_extensions::zip_extract;
 use thirtyfour::{ChromeCapabilities, ChromiumLikeCapabilities};
@@ -267,13 +268,18 @@ impl Handler {
         chrome_exe = chrome_exe_name.into();
         chromedriver_exe = PathBuf::from(get_cache_dir()).join(dw_name()).join(chromedriver_exe_name);
         capabilities.set_binary(chrome_exe.to_str().unwrap())?;
+
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
         let mut command = Command::new(chromedriver_exe);
         command
             .arg(format!("--port={}", port))
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
-
-
+            .creation_flags(CREATE_NO_WINDOW)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .stdin(Stdio::null());
+            // .stdout(Stdio::piped())
+            // .stderr(Stdio::piped());
 
         let mut child = command.spawn()?;
 
