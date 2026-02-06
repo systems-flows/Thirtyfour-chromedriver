@@ -275,11 +275,11 @@ impl Handler {
         command
             .arg(format!("--port={}", port))
             .creation_flags(CREATE_NO_WINDOW)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .stdin(Stdio::null());
-            // .stdout(Stdio::piped())
-            // .stderr(Stdio::piped());
+            // .stdout(Stdio::null())
+            // .stderr(Stdio::null())
+            // .stdin(Stdio::null());
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
 
         #[cfg(windows)]
         {
@@ -289,18 +289,18 @@ impl Handler {
 
         let mut child = command.spawn()?;
 
-        // let stdout = child.stdout.take().unwrap();
+        let stdout = child.stdout.take().unwrap();
         let mut urls = String::new();
 
-        // {
-        //     let reader = BufReader::new(stdout);
-        //     for line_result in reader.lines() {
-        //         let line = line_result?;
-        //         if line.contains("successfully") {
-        //             break;
-        //         }
-        //     }
-        // }
+        {
+            let reader = BufReader::new(stdout);
+            for line_result in reader.lines() {
+                let line = line_result?;
+                if line.contains("successfully") {
+                    break;
+                }
+            }
+        }
 
 
         Ok(child)
