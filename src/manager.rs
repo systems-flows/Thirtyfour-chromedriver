@@ -274,10 +274,11 @@ impl Handler {
         let mut command = Command::new(chromedriver_exe);
         command
             .arg(format!("--port={}", port))
-            .creation_flags(CREATE_NO_WINDOW)
+            // .creation_flags(CREATE_NO_WINDOW)
             // .stdout(Stdio::null())
             // .stderr(Stdio::null())
             // .stdin(Stdio::null());
+            .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
@@ -332,13 +333,22 @@ impl Handler {
         chrome_exe = chrome_exe_name.into();
         chromedriver_exe = PathBuf::from(get_cache_dir()).join(dw_name()).join(chromedriver_exe_name);
         capabilities.set_binary(chrome_exe.to_str().unwrap())?;
+
         let mut command = Command::new(chromedriver_exe);
         command
-
+            // .stdout(Stdio::null())
+            // .stderr(Stdio::null())
+            // .stdin(Stdio::null());
+            .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
 
+        #[cfg(windows)]
+        {
+            const CREATE_NO_WINDOW: u32 = 0x08000000;
+            command.creation_flags(CREATE_NO_WINDOW);
+        }
 
         let mut child = command.spawn()?;
 
